@@ -22,12 +22,15 @@ from .ai import (
 
 
 
-
 def upload_resume(request):
 
     if request.method == "POST":
 
+        job_id = request.POST.get("job")
+        selected_job = Job.objects.get(id=job_id)
+
         candidate = Candidate.objects.create(
+            job=selected_job,  # remove this line if Candidate model has no job field
             name=request.POST.get("name"),
             email=request.POST.get("email"),
             resume=request.FILES.get("resume")
@@ -42,33 +45,48 @@ def upload_resume(request):
         summary = generate_summary(resume_text)
 
         candidate.extracted_skills = skills
-
         candidate.summary = summary
 
-        job = Job.objects.first()
-
-        if job:
-
-            candidate.score = calculate_score(
-                skills,
-                job.required_skills
-            )
+        candidate.score = calculate_score(
+            skills,
+            selected_job.required_skills
+        )
 
         candidate.save()
 
         return redirect("upload_resume")
 
-    return render(request, "upload.html")
+    jobs = Job.objects.all()
+
+    return render(
+        request,
+        "upload.html",
+        {
+            "jobs": jobs
+        }
+    )
+
 
 
 def dashboard(request):
 
-    candidates = Candidate.objects.all().order_by("-score")
+    jobs = Job.objects.all()
+
+    job_id = request.GET.get("job")
+
+    candidates = Candidate.objects.all()
+
+    if job_id:
+        candidates = candidates.filter(job_id=job_id)
+
+    candidates = candidates.order_by("-score")
 
     return render(
         request,
         "dashboard.html",
         {
-            "candidates": candidates
+            "candidates": candidates,
+            "jobs": jobs,
+            "selected_job": job_id
         }
     )

@@ -1,68 +1,349 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Resume</title>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+ 
     <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+        :root {
+            --bg:          #f0f4f1;
+            --card-bg:     #ffffff;
+            --border:      #d8e0db;
+            --border-soft: #e8eeeb;
+            --text-main:   #1a2620;
+            --text-muted:  #5a7068;
+            --text-hint:   #92aaa1;
+            --green-dark:  #085041;
+            --green-mid:   #0F6E56;
+            --green-light: #1D9E75;
+            --green-pale:  #E1F5EE;
+            --focus-ring:  rgba(29, 158, 117, 0.14);
+        }
+ 
         body {
-            font-family: Arial;
-            background: #f4f6f9;
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
             display: flex;
-            justify-content: center;
             align-items: center;
-            height: 100vh;
+            justify-content: center;
+            padding: 2rem 1rem;
         }
-
-        .box {
-            background: white;
-            padding: 30px;
-            width: 400px;
-            border-radius: 10px;
-            box-shadow: 0px 0px 10px #ccc;
-        }
-
-        h2 {
-            text-align: center;
-        }
-
-        input, button {
+ 
+        /* ── Card ── */
+        .card {
             width: 100%;
-            padding: 10px;
-            margin-top: 10px;
+            max-width: 480px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px -8px rgba(0,0,0,0.08);
         }
-
-        button {
-            background: #007bff;
-            color: white;
-            border: none;
+ 
+        /* ── Header ── */
+        .card-header {
+            padding: 2rem 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-soft);
+        }
+ 
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--green-mid);
+            background: var(--green-pale);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+        }
+ 
+        .badge svg { width: 12px; height: 12px; }
+ 
+        .card-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.15;
+            margin-bottom: 6px;
+        }
+ 
+        .card-header p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+ 
+        /* ── Body ── */
+        .card-body {
+            padding: 1.75rem 2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+ 
+        /* ── Fields ── */
+        .field label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+        }
+ 
+        .field input[type="text"],
+        .field input[type="email"],
+        .field select {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 0.93rem;
+            font-family: 'DM Sans', sans-serif;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f7faf8;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+ 
+        .field select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a7068' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 38px;
+        }
+ 
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--green-light);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px var(--focus-ring);
+        }
+ 
+        .field input::placeholder {
+            color: var(--text-hint);
+        }
+ 
+        /* ── Dropzone ── */
+        .dropzone {
+            position: relative;
+            border: 1.5px dashed var(--border);
+            border-radius: 10px;
+            padding: 28px 20px;
+            text-align: center;
+            background: #f7faf8;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+ 
+        .dropzone:hover {
+            border-color: var(--green-light);
+            background: var(--green-pale);
+        }
+ 
+        .dropzone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
             cursor: pointer;
         }
-
-        button:hover {
-            background: #0056b3;
+ 
+        .dropzone-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--green-pale);
         }
+ 
+        .dropzone-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--green-mid);
+        }
+ 
+        .dropzone-label {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+ 
+        .dropzone-label strong {
+            color: var(--green-mid);
+            font-weight: 500;
+        }
+ 
+        .dropzone-hint {
+            font-size: 0.75rem;
+            color: var(--text-hint);
+            margin-top: 4px;
+        }
+ 
+        /* ── Submit ── */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--green-mid);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 4px;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+ 
+        .btn-submit svg { width: 18px; height: 18px; stroke: #fff; }
+        .btn-submit:hover  { background: var(--green-dark); }
+        .btn-submit:active { transform: scale(0.98); }
+ 
+        /* ── Footer ── */
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-hint);
+            padding: 0 2rem 1.75rem;
+        }
+ 
+        .card-footer svg { width: 13px; height: 13px; stroke: var(--text-hint); }
     </style>
 </head>
-
+ 
 <body>
-
-<div class="box">
-
-    <h2>Upload Resume</h2>
-
-    <form method="POST" enctype="multipart/form-data">
+<div class="card">
+ 
+    <!-- Header -->
+    <div class="card-header">
+        <div class="badge">
+            <!-- briefcase icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            We're hiring
+        </div>
+        <h1>Apply now.</h1>
+        <p>Fill in your details and attach your resume to get started.</p>
+    </div>
+ 
+    <!-- Form -->
+    <form class="card-body" method="POST" enctype="multipart/form-data">
         {% csrf_token %}
-
-        <input type="text" name="name" placeholder="Enter Name" required>
-
-        <input type="email" name="email" placeholder="Enter Email" required>
-
-        <input type="file" name="resume" required>
-
-        <button type="submit">Upload</button>
+ 
+        <!-- Position -->
+        <div class="field">
+            <label for="job">Position</label>
+            <select id="job" name="job" required>
+                <option value="">— Select a role —</option>
+                {% for job in jobs %}
+                    <option value="{{ job.id }}">{{ job.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+ 
+        <!-- Full name -->
+        <div class="field">
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name" placeholder="Jane Smith" required>
+        </div>
+ 
+        <!-- Email -->
+        <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" placeholder="jane@example.com" required>
+        </div>
+ 
+        <!-- Resume upload -->
+        <div class="field">
+            <label>Resume</label>
+            <div class="dropzone" id="dropzone">
+                <input type="file" name="resume" accept=".pdf,.doc,.docx" required onchange="handleFile(this)">
+                <div class="dropzone-icon" id="dz-icon">
+                    <!-- upload icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                </div>
+                <div class="dropzone-label" id="dz-label">
+                    <strong>Click to upload</strong> or drag and drop
+                </div>
+                <div class="dropzone-hint" id="dz-hint">PDF, DOC, DOCX — up to 10MB</div>
+            </div>
+        </div>
+ 
+        <!-- Submit -->
+        <button type="submit" class="btn-submit">
+            Submit application
+            <!-- arrow-right icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
     </form>
-
+ 
+    <!-- Footer -->
+    <div class="card-footer">
+        <!-- lock icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Your data is encrypted and never shared
+    </div>
+ 
 </div>
-
+ 
+<script>
+    function handleFile(input) {
+        const dz     = document.getElementById('dropzone');
+        const icon   = document.getElementById('dz-icon');
+        const label  = document.getElementById('dz-label');
+        const hint   = document.getElementById('dz-hint');
+ 
+        if (input.files && input.files[0]) {
+            const name = input.files[0].name;
+ 
+            // Green check icon
+            icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+            icon.style.background = '#d0f0e5';
+ 
+            label.innerHTML = `<strong style="color:#085041;">${name}</strong>`;
+            hint.textContent = 'File selected — ready to submit';
+            hint.style.color = '#0F6E56';
+ 
+            dz.style.borderColor  = '#1D9E75';
+            dz.style.background   = '#edf9f4';
+        } else {
+            // Reset
+            icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>`;
+            icon.style.background = '';
+            label.innerHTML = `<strong>Click to upload</strong> or drag and drop`;
+            hint.textContent = 'PDF, DOC, DOCX — up to 10MB';
+            hint.style.color = '';
+            dz.style.borderColor  = '';
+            dz.style.background   = '';
+        }
+    }
+</script>
+ 
 </body>
 </html>

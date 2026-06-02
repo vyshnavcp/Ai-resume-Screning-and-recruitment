@@ -11,14 +11,19 @@ class Job(models.Model):
 
 
 class Candidate(models.Model):
+    job = models.ForeignKey(
+        Job,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+
     name = models.CharField(max_length=100)
     email = models.EmailField()
-
     resume = models.FileField(upload_to='resumes/')
 
     extracted_skills = models.TextField(blank=True)
     summary = models.TextField(blank=True)
-
     score = models.IntegerField(default=0)
 
     created_at = models.DateTimeField(auto_now_add=True)

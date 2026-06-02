@@ -1,77 +1,378 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Dashboard</title>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Ranking Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+ 
     <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+        :root {
+            --bg:           #f0f4f1;
+            --card-bg:      #ffffff;
+            --border:       #d8e0db;
+            --border-soft:  #eaf0ec;
+            --text-main:    #1a2620;
+            --text-muted:   #5a7068;
+            --text-hint:    #92aaa1;
+            --green-dark:   #085041;
+            --green-mid:    #0F6E56;
+            --green-light:  #1D9E75;
+            --green-pale:   #E1F5EE;
+            --green-faint:  #f0faf6;
+            --focus-ring:   rgba(29,158,117,0.14);
+        }
+ 
         body {
-            font-family: Arial;
-            background: #f4f6f9;
-            padding: 20px;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2.5rem 1.5rem;
         }
-
-        h2 {
-            text-align: center;
+ 
+        .container {
+            max-width: 1300px;
+            margin: auto;
         }
-
+ 
+        /* ── Top bar ── */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 1.75rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+ 
+        .top-bar-left .eyebrow {
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--green-mid);
+            margin-bottom: 6px;
+        }
+ 
+        .top-bar-left h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.15;
+        }
+ 
+        /* ── Filter select ── */
+        .filter-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+ 
+        .filter-wrap label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+ 
+        .filter-wrap select {
+            padding: 10px 36px 10px 14px;
+            font-size: 0.88rem;
+            font-family: 'DM Sans', sans-serif;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a7068' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            cursor: pointer;
+            min-width: 220px;
+        }
+ 
+        .filter-wrap select:focus {
+            border-color: var(--green-light);
+            box-shadow: 0 0 0 4px var(--focus-ring);
+        }
+ 
+        /* ── Table card ── */
+        .table-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px -6px rgba(0,0,0,0.07);
+        }
+ 
         table {
             width: 100%;
             border-collapse: collapse;
-            background: white;
-            margin-top: 20px;
         }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
+ 
+        thead tr {
+            background: var(--green-faint);
+            border-bottom: 1px solid var(--border);
         }
-
+ 
         th {
-            background: #007bff;
-            color: white;
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            white-space: nowrap;
         }
-
-        tr:hover {
-            background: #f1f1f1;
+ 
+        td {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border-soft);
+            vertical-align: top;
+            font-size: 0.9rem;
         }
-
-        .score {
-            font-weight: bold;
-            color: green;
+ 
+        tbody tr:last-child td { border-bottom: none; }
+ 
+        tbody tr {
+            transition: background 0.12s;
+        }
+ 
+        tbody tr:hover {
+            background: var(--green-faint);
+        }
+ 
+        /* ── Candidate name ── */
+        .candidate-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+ 
+        /* ── Email ── */
+        .candidate-email {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+ 
+        /* ── Job badge ── */
+        .job-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--green-pale);
+            color: var(--green-dark);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+ 
+        /* ── Skill badges ── */
+        .skills-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-width: 260px;
+        }
+ 
+        .skill-badge {
+            background: #eef2f0;
+            color: var(--text-muted);
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid var(--border-soft);
+        }
+ 
+        /* ── Score ── */
+        .score-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+ 
+        .score-badge {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--green-dark);
+        }
+ 
+        .score-bar-bg {
+            width: 72px;
+            height: 5px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+ 
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green-light), var(--green-mid));
+            border-radius: 99px;
+        }
+ 
+        /* ── Summary ── */
+        .summary-text {
+            max-width: 320px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+ 
+        /* ── Date ── */
+        .date-text {
+            font-size: 0.83rem;
+            color: var(--text-hint);
+            white-space: nowrap;
+        }
+ 
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+ 
+        .empty-state svg {
+            width: 40px;
+            height: 40px;
+            stroke: var(--border);
+            margin-bottom: 14px;
+            display: block;
+            margin-inline: auto;
+        }
+ 
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+ 
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .top-bar { flex-direction: column; align-items: flex-start; }
+            th, td { padding: 12px 12px; }
+            .summary-text { max-width: 200px; }
         }
     </style>
 </head>
-
 <body>
-
-<h2>Candidate Ranking Dashboard</h2>
-
-<table>
-
-    <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Skills</th>
-        <th>Score</th>
-        <th>Summary</th>
-        <th>Date</th>
-    </tr>
-
-    {% for c in candidates %}
-
-    <tr>
-        <td>{{ c.name }}</td>
-        <td>{{ c.email }}</td>
-        <td>{{ c.extracted_skills }}</td>
-        <td class="score">{{ c.score }}%</td>
-        <td>{{ c.summary }}</td>
-        <td>{{ c.created_at }}</td>
-    </tr>
-
-    {% endfor %}
-
-</table>
-
+ 
+<div class="container">
+ 
+    <!-- Top bar -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <div class="eyebrow">Hiring pipeline</div>
+            <h1>Candidate Rankings</h1>
+        </div>
+ 
+        <div class="filter-wrap">
+            <label for="job-filter">Filter by</label>
+            <form method="GET" id="filter-form">
+                <select id="job-filter" name="job" onchange="this.form.submit()">
+                    <option value="">All Positions</option>
+                    {% for job in jobs %}
+                    <option value="{{ job.id }}"
+                        {% if selected_job == job.id|stringformat:'s' %}selected{% endif %}>
+                        {{ job.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+ 
+    <!-- Table -->
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Position</th>
+                    <th>Email</th>
+                    <th>Skills</th>
+                    <th>Score</th>
+                    <th>Summary</th>
+                    <th>Applied</th>
+                </tr>
+            </thead>
+            <tbody>
+ 
+            {% for c in candidates %}
+                <tr>
+                    <td>
+                        <div class="candidate-name">{{ c.name }}</div>
+                    </td>
+ 
+                    <td>
+                        <span class="job-badge">{{ c.job.title }}</span>
+                    </td>
+ 
+                    <td>
+                        <span class="candidate-email">{{ c.email }}</span>
+                    </td>
+ 
+                    <td>
+                        <div class="skills-wrap">
+                            {% for skill in c.extracted_skills.split %}
+                                <span class="skill-badge">{{ skill }}</span>
+                            {% empty %}
+                                <span class="skill-badge">{{ c.extracted_skills }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+ 
+                    <td>
+                        <div class="score-wrap">
+                            <span class="score-badge">{{ c.score }}%</span>
+                            <div class="score-bar-bg">
+                                <div class="score-bar-fill" style="width:{{ c.score }}%;"></div>
+                            </div>
+                        </div>
+                    </td>
+ 
+                    <td>
+                        <div class="summary-text">{{ c.summary }}</div>
+                    </td>
+ 
+                    <td>
+                        <span class="date-text">{{ c.created_at|date:"d M Y" }}</span>
+                    </td>
+                </tr>
+ 
+            {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            <p>No candidates found for this position.</p>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+ 
+            </tbody>
+        </table>
+    </div>
+ 
+</div>
+ 
 </body>
 </html>
